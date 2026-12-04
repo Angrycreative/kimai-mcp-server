@@ -34,7 +34,9 @@ final class AbsenceTool extends AbstractReadTool
     public function getDescription(): string
     {
         return 'Absence logged per person in a period, by type (the activity, such as Holiday or Sick leave), in '
-            . 'hours and days with absence. Absence is the time on the projects this Kimai counts as absence.';
+            . 'hours and days with absence. Absence is the time on the projects this Kimai counts as absence. '
+            . '`dates` lists every day with that absence and its hours; first_date and last_date are only the span, '
+            . 'so days between them may be working days (Monday and Friday off is not Monday to Friday off).';
     }
 
     public function getInputSchema(): array
@@ -65,6 +67,20 @@ final class AbsenceTool extends AbstractReadTool
         unset($arguments['customer_ids'], $arguments['billable'], $arguments['exported'], $arguments['search']);
         $query = $this->scope->query($arguments, $user);
 
+        // the days themselves per person and type, so two days off a week apart never read as one long absence
+        /** @var array<string, list<array{date: string, hours: float}>> $dates */
+        $dates = [];
+        foreach ($this->summary->rows($query, ['user', 'activity', 'date']) as $row) {
+            $day = $row->group['date'] ?? null;
+            if (\is_string($day)) {
+                $dates[$row->userId . ':' . $row->activityId][] = ['date' => $day, 'hours' => $row->hours()];
+            }
+        }
+        foreach ($dates as &$days) {
+            usort($days, static fn (array $a, array $b): int => $a['date'] <=> $b['date']);
+        }
+        unset($days);
+
         /** @var array<int, array{user: array{id: ?int, name: ?string}, hours: float, types: list<array<string, mixed>>}> $people */
         $people = [];
         foreach ($this->summary->rows($query, ['user', 'activity']) as $row) {
@@ -78,6 +94,7 @@ final class AbsenceTool extends AbstractReadTool
                 'days' => $row->days,
                 'first_date' => $row->first,
                 'last_date' => $row->last,
+                'dates' => $dates[$row->userId . ':' . $row->activityId] ?? [],
             ];
         }
 

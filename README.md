@@ -59,7 +59,7 @@ Every tool only shows what the calling user may see in Kimai itself, through Kim
 | `search_timesheets` | Individual entries, filtered and paged, with totals for everything that matched | `view_own_timesheet` or `view_other_timesheet` |
 | `time_summary` | Hours grouped by customer, project, activity, user, date, week, month or category, split into billable, exported and not yet invoiced | as above |
 | `uninvoiced_time` | Billable time not yet exported, per customer and project | `view_other_timesheet` |
-| `absence` | Absence per person and type in a period | `view_own_timesheet` or `view_other_timesheet` |
+| `absence` | Absence per person and type in a period, with every day off and its hours (`dates`), so two days off a week apart never read as the whole week | `view_own_timesheet` or `view_other_timesheet` |
 | `utilisation` | Logged time against each person's work contract (or the organisation's default week, where a plugin supplies one), less public holidays where the Weekly Planner is installed: absence, worked and billable hours and their shares. Absence only takes off hours on days the person was expected to work, so a bank holiday logged as absence is shown but counted once | as above |
 | `project_budget`, `customer_budget` | A budget, used and remaining, monthly or in total, as on the entity's page in Kimai | the budget permission (global or team) |
 | `budget_overview` | Every project with a budget, closest to running out first | as above |
